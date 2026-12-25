@@ -1,0 +1,67 @@
+same      Buy something
+            both: {"home": 200, "products": 200, "cart": 200, "pay": 200, "got an order number": true}
+same      Open the shop without https
+            both: {"status": 308, "location": "https://shop.example.com/cart?a=1"}
+same      Browser is told to always use https
+            both: {"status": 200, "strict-transport-security": "max-age=31536000; includeSubDomains"}
+same      Browser offers HTTP/2
+            both: {"picked": "h2"}
+same      Old leaflet link
+            both: {"status": 301, "location": "https://shop.example.com/cart"}
+same      Old leaflet link with a question part
+            both: {"status": 301, "location": "https://shop.example.com/cart"}
+same      Office front page
+            both: {"status": 302, "location": "https://office.example.com/dashboard"}
+DIFFERENT Office without a password
+            old: {"status": 401, "www-authenticate": "Basic realm=\"Office\""}
+            new: {"status": 401, "www-authenticate": "Basic realm=\"https://office.example.com/orders\""}
+same      Office with a wrong password
+            both: {"status": 401}
+same      Office with the right password
+            both: {"status": 200, "program saw path": "/orders"}
+same      Office, right password, network not allowed
+            both: {"status": 403}
+same      Office sends 1.5 MB
+            both: {"status": 413}
+same      Office keeps a visitor on one copy
+            both: {"stays with one copy": true, "cookie": "office"}
+same      Partner asks for order 7
+            both: {"status": 200, "program saw path": "/orders/7?full=1"}
+same      Partner writes /V1/ in capitals
+            both: {"status": 200, "program saw path": "/orders/7"}
+same      Partner writes a double slash
+            both: {"status": 200, "program saw path": "/orders/7"}
+same      Partner sends %2F inside a name
+            both: {"status": 200, "program saw path": "/files/a/b"}
+same      Partner sends a header with an underscore
+            both: {"status": 200}
+same      Partner sends 1.5 MB
+            both: {"status": 200}
+same      Partner sends 3 MB
+            both: {"status": 413}
+same      Partner waits 5 seconds for an answer
+            both: {"status": 504}
+DIFFERENT Partner's browser asks first
+            old: {"status": 204, "access-control-allow-origin": "https://partner.example.net", "access-control-allow-credentials": "true", "access-control-allow-methods": "GET, PUT, POST, DELETE, PATCH, OPTIONS"}
+            new: {"status": 200, "access-control-allow-origin": "https://partner.example.net", "access-control-allow-credentials": "true", "access-control-allow-methods": "GET, PUT, POST, DELETE, PATCH, OPTIONS"}
+same      Partner's browser calls
+            both: {"status": 200, "access-control-allow-origin": "https://partner.example.net", "access-control-allow-credentials": "true"}
+same      Unknown site's browser calls
+            both: {"status": 200}
+same      Visitor lies about their address
+            both: {"status": 200, "program saw x-forwarded-for": "172.30.0.1", "program saw x-real-ip": "172.30.0.1"}
+same      What else the program is told
+            both: {"status": 200, "program saw host": "api.example.com", "program saw x-forwarded-proto": "https", "program saw x-forwarded-host": "api.example.com", "program saw x-forwarded-port": "443", "program saw x-forwarded-scheme": "https", "program saw x-scheme": "https"}
+same      Login address with more behind it
+            both: {"status": 200}
+same      Page that no door has
+            both: {"status": 404}
+DIFFERENT 60 login tries at once
+            old: {"some refused": true, "refused with": [503]}
+            new: {"some refused": true, "refused with": [429]}
+same      Name that no door has
+            both: {"status": 404}
+same      Phone app asks for products
+            both: {"answer": "SERVING"}
+
+31 visits, 3 different

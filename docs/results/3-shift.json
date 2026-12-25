@@ -1,0 +1,35 @@
+{
+ "steps": [
+  {
+   "new gate should get %": 10,
+   "connections to new": 37,
+   "connections to old": 340,
+   "trips": 97,
+   "failed trips": 0
+  },
+  {
+   "new gate should get %": 25,
+   "connections to new": 82,
+   "connections to old": 246,
+   "trips": 76,
+   "failed trips": 0
+  },
+  {
+   "new gate should get %": 50,
+   "connections to new": 142,
+   "connections to old": 142,
+   "trips": 77,
+   "failed trips": 0
+  },
+  {
+   "new gate should get %": 100,
+   "connections to new": 380,
+   "connections to old": 0,
+   "trips": 89,
+   "failed trips": 0
+  }
+ ],
+ "trips": 375,
+ "failed trips": 0,
+ "examples of failures": []
+}

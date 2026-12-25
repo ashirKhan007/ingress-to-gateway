@@ -20,6 +20,11 @@ jobs:
         with: {python-version: "3.13", cache: pip, cache-dependency-path: requirements.txt}
       - run: pip install -q -r requirements.txt
       - run: ruff check .
+      - name: The converted file is exactly what the official converter writes
+        run: |
+          go install github.com/kubernetes-sigs/ingress2gateway@v1.2.0
+          ~/go/bin/ingress2gateway print --no-color --providers ingress-nginx --emitter envoy-gateway \
+            --input-file gates/old/ingress.yaml -n shop 2>/dev/null | python tests/converted.py
       - uses: helm/kind-action@v1
         with: {install_only: true}
       - run: bash scripts/up.sh

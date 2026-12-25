@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "new gate should get %": 10,
+   "connections to new": 36,
+   "connections to old": 332,
+   "trips": 91,
+   "failed trips": 0
+  },
+  {
+   "new gate should get %": 25,
+   "connections to new": 82,
+   "connections to old": 245,
+   "trips": 87,
+   "failed trips": 0
+  },
+  {
+   "new gate should get %": 50,
+   "connections to new": 54,
+   "connections to old": 55,
+   "trips": 29,
+   "failed trips": 6
+  }
+ ],
+ "way back": {
+  "seconds from first failed trip to everyone back": 0.1,
+  "failed trips in all": 6,
+  "trips after the way back": 55,
+  "failed after the way back": 0,
+  "seconds from the mistake to everyone back": 0.2
+ },
+ "trips": 302,
+ "failed trips": 6,
+ "examples of failures": [
+  "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+  "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+  {
+   "home": 200,
+   "products": 200,
+   "cart": 200,
+   "pay": 500,
+   "got an order number": false
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+same      Buy something
+            both: {"home": 200, "products": 200, "cart": 200, "pay": 200, "got an order number": true}
+same      Open the shop without https
+            both: {"status": 308, "location": "https://shop.example.com/cart?a=1"}
+DIFFERENT Browser is told to always use https
+            old: {"status": 200, "strict-transport-security": "max-age=31536000; includeSubDomains"}
+            new: {"status": 200}
+DIFFERENT Browser offers HTTP/2
+            old: {"picked": "h2"}
+            new: {"picked": "http/1.1"}
+same      Old leaflet link
+            both: {"status": 301, "location": "https://shop.example.com/cart"}
+DIFFERENT Old leaflet link with a question part
+            old: {"status": 301, "location": "https://shop.example.com/cart"}
+            new: {"status": 301, "location": "https://shop.example.com/cart?from=leaflet"}
+same      Office front page
+            both: {"status": 302, "location": "https://office.example.com/dashboard"}
+DIFFERENT Office without a password
+            old: {"status": 401, "www-authenticate": "Basic realm=\"Office\""}
+            new: {"status": 200}
+DIFFERENT Office with a wrong password
+            old: {"status": 401}
+            new: {"status": 200}
+same      Office with the right password
+            both: {"status": 200, "program saw path": "/orders"}
+same      Office, right password, network not allowed
+            both: {"status": 403}
+DIFFERENT Office sends 1.5 MB
+            old: {"status": 413}
+            new: {"status": 200}
+DIFFERENT Office keeps a visitor on one copy
+            old: {"stays with one copy": true, "cookie": "office"}
+            new: {"stays with one copy": false, "cookie": ""}
+DIFFERENT Partner asks for order 7
+            old: {"status": 200, "program saw path": "/orders/7?full=1"}
+            new: {"status": 200, "program saw path": "/v1/orders/7?full=1"}
+DIFFERENT Partner writes /V1/ in capitals
+            old: {"status": 200, "program saw path": "/orders/7"}
+            new: {"status": 200, "program saw path": "/V1/orders/7"}
+DIFFERENT Partner writes a double slash
+            old: {"status": 200, "program saw path": "/orders/7"}
+            new: {"status": 200, "program saw path": "/v1/orders/7"}
+DIFFERENT Partner sends %2F inside a name
+            old: {"status": 200, "program saw path": "/files/a/b"}
+            new: {"status": 307, "location": "/v1/files/a/b"}
+DIFFERENT Partner sends a header with an underscore
+            old: {"status": 200}
+            new: {"status": 400}
+same      Partner sends 1.5 MB
+            both: {"status": 200}
+same      Partner sends 3 MB
+            both: {"status": 413}
+DIFFERENT Partner waits 5 seconds for an answer
+            old: {"status": 504}
+            new: {"status": 200}
+DIFFERENT Partner's browser asks first
+            old: {"status": 204, "access-control-allow-origin": "https://partner.example.net", "access-control-allow-credentials": "true", "access-control-allow-methods": "GET, PUT, POST, DELETE, PATCH, OPTIONS"}
+            new: {"status": 200, "access-control-allow-origin": "https://partner.example.net", "access-control-allow-credentials": "true", "access-control-allow-methods": "GET, PUT, POST, DELETE, PATCH, OPTIONS"}
+same      Partner's browser calls
+            both: {"status": 200, "access-control-allow-origin": "https://partner.example.net", "access-control-allow-credentials": "true"}
+same      Unknown site's browser calls
+            both: {"status": 200}
+DIFFERENT Visitor lies about their address
+            old: {"status": 200, "program saw x-forwarded-for": "172.30.0.1", "program saw x-real-ip": "172.30.0.1"}
+            new: {"status": 200, "program saw x-forwarded-for": "6.6.6.6,172.30.0.1", "program saw x-real-ip": "6.6.6.6"}
+DIFFERENT What else the program is told
+            old: {"status": 200, "program saw host": "api.example.com", "program saw x-forwarded-proto": "https", "program saw x-forwarded-host": "api.example.com", "program saw x-forwarded-port": "443", "program saw x-forwarded-scheme": "https", "program saw x-scheme": "https"}
+            new: {"status": 200, "program saw host": "api.example.com", "program saw x-forwarded-proto": "https"}
+same      Login address with more behind it
+            both: {"status": 200}
+same      Page that no door has
+            both: {"status": 404}
+DIFFERENT 60 login tries at once
+            old: {"some refused": true, "refused with": [503]}
+            new: {"some refused": false, "refused with": []}
+same      Name that no door has
+            both: {"status": 404}
+DIFFERENT Phone app asks for products
+            old: {"answer": "SERVING"}
+            new: {"answer": "UNAVAILABLE"}
+
+31 visits, 18 different
