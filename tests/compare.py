@@ -23,7 +23,7 @@ new = Gate("new", options.address, 31080, 31443, options.ca)
 def run(visit, gate):
     try:
         return visit(gate)
-    except Exception as error:  # one broken visit must not hide the others
+    except Exception as error:  # noqa: BLE001 - one broken visit must not hide the others
         return {"failed": f"{type(error).__name__}: {error}"}
 
 

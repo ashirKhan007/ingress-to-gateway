@@ -6,7 +6,6 @@ import socket
 import ssl
 import subprocess
 import uuid
-
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
@@ -77,7 +76,7 @@ def stranger(gate):
     command = ["docker", "run", "--rm", "--network", "kind", "curlimages/curl:8.16.0", "-sk", "-o", "/dev/null",
                "-w", "%{http_code}", "--max-time", "10", "-H", "Authorization: " + PASSWORD["Authorization"],
                "--connect-to", f"{OFFICE}:443:{gate.address}:{gate.https_port}", f"https://{OFFICE}/orders"]
-    return {"status": int(subprocess.run(command, capture_output=True, text=True).stdout or 0)}
+    return {"status": int(subprocess.run(command, check=False, capture_output=True, text=True).stdout or 0)}
 
 
 def login_flood(gate):
