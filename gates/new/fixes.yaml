@@ -1,0 +1,88 @@
+# What the converter could not carry over, put back by hand. Applied on top of converted.yaml.
+
+# Every https door: things the old gate did for all of them without being asked.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata: {name: old-habits, namespace: shop}
+spec:
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: nginx, sectionName: shop-example-com-https}
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: nginx, sectionName: office-example-com-https}
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: nginx, sectionName: api-example-com-https}
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: nginx, sectionName: grpc-example-com-https}
+  headers:
+    withUnderscoresAction: DropHeader
+    earlyRequestHeaders:
+      # A visitor must not be able to choose the address the shop sees.
+      remove: [X-Forwarded-For]
+      set:
+        - {name: X-Real-IP, value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"}
+    lateResponseHeaders:
+      set:
+        - {name: Strict-Transport-Security, value: max-age=31536000; includeSubDomains}
+---
+# Uploads: 1 MB everywhere unless a door says otherwise.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata: {name: shop, namespace: shop}
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: old-link-shop-example-com}]
+  requestBuffer: {limit: 1Mi}
+---
+# The same visitor stays with the same office copy.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata: {name: office, namespace: shop}
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: office-office-example-com}]
+  requestBuffer: {limit: 1Mi}
+  loadBalancer:
+    type: ConsistentHash
+    consistentHash: {type: Cookie, cookie: {name: office, ttl: 0s}}
+---
+# Office: the password comes back, next to the allowed network.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata: {name: office-office-example-com-0, namespace: shop}
+spec:
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: office-office-example-com, sectionName: rule-0}
+  basicAuth: {users: {name: office-users-sha}}
+  authorization:
+    defaultAction: Deny
+    rules:
+      - {action: Allow, principal: {clientCIDRs: [172.30.0.1/32]}}
+---
+# Login: at most 2 tries a second from one address.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata: {name: login, namespace: shop}
+spec:
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: partners-api-example-com, sectionName: rule-1}
+  requestBuffer: {limit: 1Mi}
+  rateLimit:
+    local:
+      rules:
+        - clientSelectors: [{sourceCIDR: {type: Distinct, value: 0.0.0.0/0}}]
+          limit: {requests: 2, unit: Second}
+---
+# /v1/orders/7 reaches the program as /orders/7 again.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata: {name: drop-v1, namespace: shop}
+spec:
+  urlRewrite:
+    path:
+      type: ReplaceRegexMatch
+      replaceRegexMatch: {pattern: "(?i)^/v1/(.*)$", substitution: '/\1'}
+---
+# The old leaflet address, without carrying the question part of the link along.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata: {name: to-cart, namespace: shop}
+spec:
+  directResponse:
+    statusCode: 301
+    header:
+      set: [{name: Location, value: https://shop.example.com/cart}]

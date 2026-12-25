@@ -1,0 +1,6 @@
+# ingress-nginx with its own defaults; only the way in is fixed to known ports.
+controller:
+  service:
+    type: NodePort
+    externalTrafficPolicy: Local
+    nodePorts: {http: 30080, https: 30443}

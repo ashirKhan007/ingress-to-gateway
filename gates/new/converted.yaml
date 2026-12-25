@@ -1,0 +1,357 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  annotations:
+    gateway.networking.k8s.io/generator: ingress2gateway-dev
+  name: nginx
+  namespace: shop
+spec:
+  gatewayClassName: nginx
+  listeners:
+  - hostname: api.example.com
+    name: api-example-com-http
+    port: 80
+    protocol: HTTP
+  - hostname: api.example.com
+    name: api-example-com-https
+    port: 443
+    protocol: HTTPS
+    tls:
+      certificateRefs:
+      - group: ""
+        kind: Secret
+        name: example-com-tls
+  - hostname: grpc.example.com
+    name: grpc-example-com-http
+    port: 80
+    protocol: HTTP
+  - hostname: grpc.example.com
+    name: grpc-example-com-https
+    port: 443
+    protocol: HTTPS
+    tls:
+      certificateRefs:
+      - group: ""
+        kind: Secret
+        name: example-com-tls
+  - hostname: office.example.com
+    name: office-example-com-http
+    port: 80
+    protocol: HTTP
+  - hostname: office.example.com
+    name: office-example-com-https
+    port: 443
+    protocol: HTTPS
+    tls:
+      certificateRefs:
+      - group: ""
+        kind: Secret
+        name: example-com-tls
+  - hostname: shop.example.com
+    name: shop-example-com-http
+    port: 80
+    protocol: HTTP
+  - hostname: shop.example.com
+    name: shop-example-com-https
+    port: 443
+    protocol: HTTPS
+    tls:
+      certificateRefs:
+      - group: ""
+        kind: Secret
+        name: example-com-tls
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    gateway.networking.k8s.io/generator: ingress2gateway-dev
+  name: partners-api-example-com-http
+  namespace: shop
+spec:
+  hostnames:
+  - api.example.com
+  parentRefs:
+  - name: nginx
+    port: 80
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: RegularExpression
+        value: (?i)/v1/(.*).*
+    name: rule-0
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: RegularExpression
+        value: (?i)/login.*
+    name: rule-1
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    gateway.networking.k8s.io/generator: ingress2gateway-dev
+  name: office-office-example-com-http
+  namespace: shop
+spec:
+  hostnames:
+  - office.example.com
+  parentRefs:
+  - name: nginx
+    port: 80
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    gateway.networking.k8s.io/generator: ingress2gateway-dev
+  name: old-link-shop-example-com-http
+  namespace: shop
+spec:
+  hostnames:
+  - shop.example.com
+  parentRefs:
+  - name: nginx
+    port: 80
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /basket
+    name: rule-0
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-1
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    gateway.networking.k8s.io/generator: ingress2gateway-dev
+  name: partners-api-example-com
+  namespace: shop
+spec:
+  hostnames:
+  - api.example.com
+  parentRefs:
+  - name: nginx
+    port: 443
+    sectionName: api-example-com-https
+  rules:
+  - backendRefs:
+    - name: office
+      port: 8080
+    filters:
+    - cors:
+        allowCredentials: true
+        allowHeaders:
+        - DNT
+        - Keep-Alive
+        - User-Agent
+        - X-Requested-With
+        - If-Modified-Since
+        - Cache-Control
+        - Content-Type
+        - Range
+        - Authorization
+        allowMethods:
+        - GET
+        - PUT
+        - POST
+        - DELETE
+        - PATCH
+        - OPTIONS
+        allowOrigins:
+        - https://partner.example.net
+        maxAge: 1728000
+      type: CORS
+    matches:
+    - path:
+        type: RegularExpression
+        value: (?i)/v1/(.*).*
+    name: rule-0
+    timeouts:
+      request: 30s
+  - backendRefs:
+    - name: office
+      port: 8080
+    matches:
+    - path:
+        type: RegularExpression
+        value: (?i)/login.*
+    name: rule-1
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    gateway.networking.k8s.io/generator: ingress2gateway-dev
+  name: office-office-example-com
+  namespace: shop
+spec:
+  hostnames:
+  - office.example.com
+  parentRefs:
+  - name: nginx
+    port: 443
+    sectionName: office-example-com-https
+  rules:
+  - backendRefs:
+    - name: office
+      port: 8080
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+  - filters:
+    - requestRedirect:
+        path:
+          replaceFullPath: /dashboard
+          type: ReplaceFullPath
+        statusCode: 302
+      type: RequestRedirect
+    matches:
+    - path:
+        type: Exact
+        value: /
+    name: rule-1
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    gateway.networking.k8s.io/generator: ingress2gateway-dev
+  name: old-link-shop-example-com
+  namespace: shop
+spec:
+  hostnames:
+  - shop.example.com
+  parentRefs:
+  - name: nginx
+    port: 443
+    sectionName: shop-example-com-https
+  rules:
+  - filters:
+    - requestRedirect:
+        hostname: shop.example.com
+        path:
+          replaceFullPath: /cart
+          type: ReplaceFullPath
+        scheme: https
+        statusCode: 301
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /basket
+    name: rule-0
+  - backendRefs:
+    - name: frontend
+      port: 8080
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-1
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  annotations:
+    gateway.networking.k8s.io/generator: ingress2gateway-dev
+  name: products-grpc-example-com
+  namespace: shop
+spec:
+  hostnames:
+  - grpc.example.com
+  parentRefs:
+  - name: nginx
+  rules:
+  - backendRefs:
+    - name: product-catalog
+      port: 8080
+status:
+  parents: null
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: partners-api-example-com-0
+  namespace: shop
+spec:
+  requestBuffer:
+    limit: 2Mi
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: partners-api-example-com
+    sectionName: rule-0
+status:
+  ancestors: null
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: office-office-example-com-0
+  namespace: shop
+spec:
+  authorization:
+    defaultAction: Deny
+    rules:
+    - action: Allow
+      principal:
+        clientCIDRs:
+        - 172.30.0.1/32
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: office-office-example-com
+    sectionName: rule-0
+status:
+  ancestors: null

@@ -1,0 +1,9 @@
+{
+  "partners-api-example-com": [
+    {"op": "add", "path": "/spec/rules/0/filters/-", "value": {"type": "ExtensionRef", "extensionRef": {"group": "gateway.envoyproxy.io", "kind": "HTTPRouteFilter", "name": "drop-v1"}}},
+    {"op": "replace", "path": "/spec/rules/0/timeouts/request", "value": "3s"}
+  ],
+  "old-link-shop-example-com": [
+    {"op": "replace", "path": "/spec/rules/0/filters", "value": [{"type": "ExtensionRef", "extensionRef": {"group": "gateway.envoyproxy.io", "kind": "HTTPRouteFilter", "name": "to-cart"}}]}
+  ]
+}

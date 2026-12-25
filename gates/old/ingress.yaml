@@ -1,0 +1,110 @@
+# The shop's doors as they stand on the old gate. Every annotation here is a common one.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  namespace: shop
+spec:
+  ingressClassName: nginx
+  tls: [{hosts: [shop.example.com], secretName: example-com-tls}]
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: frontend, port: {number: 8080}}}}
+---
+# An address printed on old leaflets.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: old-link
+  namespace: shop
+  annotations:
+    nginx.ingress.kubernetes.io/permanent-redirect: https://shop.example.com/cart
+spec:
+  ingressClassName: nginx
+  tls: [{hosts: [shop.example.com], secretName: example-com-tls}]
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - {path: /basket, pathType: Prefix, backend: {service: {name: frontend, port: {number: 8080}}}}
+---
+# Office tools: password, one allowed network, opens on the dashboard.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: office
+  namespace: shop
+  annotations:
+    nginx.ingress.kubernetes.io/app-root: /dashboard
+    nginx.ingress.kubernetes.io/auth-type: basic
+    nginx.ingress.kubernetes.io/auth-secret: office-users
+    nginx.ingress.kubernetes.io/auth-realm: Office
+    nginx.ingress.kubernetes.io/whitelist-source-range: 172.30.0.1/32
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/session-cookie-name: office
+spec:
+  ingressClassName: nginx
+  tls: [{hosts: [office.example.com], secretName: example-com-tls}]
+  rules:
+    - host: office.example.com
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: office, port: {number: 8080}}}}
+---
+# Partner API: /v1/orders/7 reaches the program as /orders/7. Browsers of one partner may call it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: partners
+  namespace: shop
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: https://partner.example.net
+    nginx.ingress.kubernetes.io/proxy-body-size: 2m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3"
+spec:
+  ingressClassName: nginx
+  tls: [{hosts: [api.example.com], secretName: example-com-tls}]
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - {path: /v1/(.*), pathType: ImplementationSpecific, backend: {service: {name: office, port: {number: 8080}}}}
+---
+# Same host, no regex asked for here. The old gate applies it anyway.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: partners-login
+  namespace: shop
+  annotations:
+    nginx.ingress.kubernetes.io/limit-rps: "2"
+spec:
+  ingressClassName: nginx
+  tls: [{hosts: [api.example.com], secretName: example-com-tls}]
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - {path: /login, pathType: Exact, backend: {service: {name: office, port: {number: 8080}}}}
+---
+# Product list over gRPC, for the phone app.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: products
+  namespace: shop
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+spec:
+  ingressClassName: nginx
+  tls: [{hosts: [grpc.example.com], secretName: example-com-tls}]
+  rules:
+    - host: grpc.example.com
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: product-catalog, port: {number: 8080}}}}

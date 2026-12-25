@@ -1,0 +1,49 @@
+┌─ WARN  ────────────────────────────────────────
+│  Failed to apply metadata.annotations."nginx.ingress.kubernetes.io/rewrite-target" from rewrite-target from Ingress shop/partners: Path rewrites with capture group references are not supported
+│  source: ENVOY-GATEWAY
+│  object: HTTPRoute: shop/partners-api-example-com
+└─
+┌─ WARN  ────────────────────────────────────────
+│  failed to parse shop/office from Ingress shop.office.metadata.annotations."nginx.ingress.kubernetes.io/affinity": Session affinity is not supported
+│  source: ENVOY-GATEWAY
+│  object: Service: shop/office
+└─
+┌─ WARN  ────────────────────────────────────────
+│  GRPC support is not fully implemented. Some Ingress-NGINX GRPC behaviors may not be correctly translated, and untranslated behavior may not be notified.
+│  source: INGRESS-NGINX
+└─
+┌─ WARN  ────────────────────────────────────────
+│  Unsupported annotation nginx.ingress.kubernetes.io/auth-secret
+│  source: INGRESS-NGINX
+│  object: Ingress: shop/office
+└─
+┌─ WARN  ────────────────────────────────────────
+│  Unsupported annotation nginx.ingress.kubernetes.io/auth-type
+│  source: INGRESS-NGINX
+│  object: Ingress: shop/office
+└─
+┌─ WARN  ────────────────────────────────────────
+│  Unsupported annotation nginx.ingress.kubernetes.io/session-cookie-name
+│  source: INGRESS-NGINX
+│  object: Ingress: shop/office
+└─
+┌─ WARN  ────────────────────────────────────────
+│  Unsupported annotation nginx.ingress.kubernetes.io/auth-realm
+│  source: INGRESS-NGINX
+│  object: Ingress: shop/office
+└─
+┌─ WARN  ────────────────────────────────────────
+│  Unsupported annotation nginx.ingress.kubernetes.io/limit-rps
+│  source: INGRESS-NGINX
+│  object: Ingress: shop/partners-login
+└─
+┌─ INFO  ────────────────────────────────────────
+│  Using case-insensitive regex path matches. You may want to change this.
+│  source: INGRESS-NGINX
+│  object: HTTPRoute: shop/partners-api-example-com
+└─
+┌─ WARN  ────────────────────────────────────────
+│  ingress-nginx only supports TCP-level timeouts; i2gw has made a best-effort translation to Gateway API timeouts.request. Please verify that this meets your needs. See documentation: https://gateway-api.sigs.k8s.io/guides/http-timeouts/
+│  source: INGRESS-NGINX
+│  object: HTTPRoute: shop/partners-api-example-com
+└─

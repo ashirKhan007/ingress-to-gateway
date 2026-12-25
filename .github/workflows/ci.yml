@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: requirements.txt}
+      - run: pip install -q -r requirements.txt
+      - run: ruff check .
+      - uses: helm/kind-action@v1
+        with: {install_only: true}
+      - run: bash scripts/up.sh
+      - name: Which address does this machine have for the gates
+        run: echo "GATES=$(docker inspect -f '{{.NetworkSettings.Networks.kind.IPAddress}}' gates-control-plane)" >> "$GITHUB_ENV"
+      - run: bash scripts/new-gate.sh converted
+      - name: Compare, converter only
+        run: python tests/compare.py --address "$GATES" --ca out/ca.pem --out out/converted.json
+      - run: bash scripts/new-gate.sh fixed
+      - name: Compare, with fixes
+        run: python tests/compare.py --address "$GATES" --ca out/ca.pem --out out/fixed.json
+      - if: always()
+        run: kubectl get pods -A; kubectl -n shop get events --sort-by=.lastTimestamp | tail -30
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: {name: results, path: out/*.json}
