@@ -10,6 +10,8 @@ spec:
     - {group: gateway.networking.k8s.io, kind: Gateway, name: nginx, sectionName: office-example-com-https}
     - {group: gateway.networking.k8s.io, kind: Gateway, name: nginx, sectionName: api-example-com-https}
     - {group: gateway.networking.k8s.io, kind: Gateway, name: nginx, sectionName: grpc-example-com-https}
+  # /files/a%2Fb goes to the program as /files/a/b, instead of sending the visitor to another address.
+  path: {escapedSlashesAction: UnescapeAndForward}
   headers:
     withUnderscoresAction: DropHeader
     earlyRequestHeaders:
@@ -17,6 +19,10 @@ spec:
       remove: [X-Forwarded-For]
       set:
         - {name: X-Real-IP, value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"}
+        - {name: X-Forwarded-Host, value: "%REQ(:AUTHORITY)%"}
+        - {name: X-Forwarded-Port, value: "443"}
+        - {name: X-Forwarded-Scheme, value: https}
+        - {name: X-Scheme, value: https}
     lateResponseHeaders:
       set:
         - {name: Strict-Transport-Security, value: max-age=31536000; includeSubDomains}

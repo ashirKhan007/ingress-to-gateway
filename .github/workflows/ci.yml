@@ -32,6 +32,24 @@ jobs:
       - name: Compare, with fixes
         run: python tests/compare.py --address "$GATES" --ca out/ca.pem --out out/fixed.json
       - if: always()
+        name: Debug the phone app and the cookie
+        run: |
+          sleep 10
+          kubectl -n envoy-gateway-system logs -l gateway.envoyproxy.io/owning-gateway-name=nginx -c envoy --tail=300 | grep -E 'grpc.example' | tail -4
+          kubectl -n shop get endpointslice -l kubernetes.io/service-name=product-catalog -o yaml | grep -A8 -E 'ports:|conditions'
+          kubectl -n shop get svc product-catalog -o yaml
+          curl -sk -D- -o /dev/null -u sara:open-sesame --connect-to office.example.com:443:$GATES:31443 https://office.example.com/orders
+          kubectl -n envoy-gateway-system port-forward $(kubectl -n envoy-gateway-system get pod -l gateway.envoyproxy.io/owning-gateway-name=nginx -o name | head -1) 19000:19000 >/dev/null & sleep 3
+          curl -s localhost:19000/config_dump | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)
+          for c in d["configs"]:
+              for r in c.get("dynamic_route_configs",[]):
+                  for v in r["route_config"].get("virtual_hosts",[]):
+                      if "office" in v["name"] or "grpc" in v["name"]: print(json.dumps(v)[:3000])
+              for r in c.get("dynamic_active_clusters",[]):
+                  if "products" in r["cluster"]["name"] or "office-office" in r["cluster"]["name"]: print(json.dumps(r)[:2500])'
+      - if: always()
         run: kubectl get pods -A; kubectl -n shop get events --sort-by=.lastTimestamp | tail -30
       - if: always()
         uses: actions/upload-artifact@v7

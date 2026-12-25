@@ -94,7 +94,7 @@ def same_copy(gate):
     for _ in range(20):
         status, _, body = gate.send(OFFICE, "/orders", headers=more)
         copies.add(json.loads(body)["pod"] if status == 200 else status)
-    return {"stays with one copy": len(copies) == 1}
+    return {"stays with one copy": len(copies) == 1, "cookie": cookie.split("=")[0]}
 
 
 def phone_app(gate):
@@ -108,7 +108,7 @@ def phone_app(gate):
             reply = health_pb2_grpc.HealthStub(channel).Check(health_pb2.HealthCheckRequest(), timeout=10)
             return {"answer": health_pb2.HealthCheckResponse.ServingStatus.Name(reply.status)}
         except grpc.RpcError as error:
-            return {"answer": error.code().name}
+            return {"answer": error.code().name, "why": error.details()}
 
 
 def upload(host, path, size, **headers):
@@ -125,12 +125,12 @@ VISITS = {
     "Browser is told to always use https": lambda g: seen(g, SHOP, keep=["strict-transport-security"]),
     "Old leaflet link": lambda g: seen(g, SHOP, "/basket"),
     "Old leaflet link with a question part": lambda g: seen(g, SHOP, "/basket?from=leaflet"),
-    "Send 1.5 MB to the shop": upload(SHOP, "/api/cart", 1_500_000),
     "Office front page": lambda g: seen(g, OFFICE, headers=PASSWORD),
     "Office without a password": lambda g: seen(g, OFFICE, "/orders", keep=["www-authenticate"]),
     "Office with a wrong password": lambda g: seen(g, OFFICE, "/orders", headers={"Authorization": "Basic c2FyYTpub3Bl"}),
     "Office with the right password": lambda g: seen(g, OFFICE, "/orders", headers=PASSWORD, upstream=["path"]),
     "Office, right password, network not allowed": stranger,
+    "Office sends 1.5 MB": upload(OFFICE, "/files", 1_500_000, **PASSWORD),
     "Office keeps a visitor on one copy": same_copy,
     "Partner asks for order 7": lambda g: seen(g, API, "/v1/orders/7?full=1", upstream=["path"]),
     "Partner writes /V1/ in capitals": lambda g: seen(g, API, "/V1/orders/7", upstream=["path"]),
@@ -151,9 +151,9 @@ VISITS = {
     "What else the program is told": lambda g: seen(
         g, API, "/v1/orders", upstream=["host", "x-forwarded-proto", "x-forwarded-host", "x-forwarded-port", "x-forwarded-scheme",
                                        "x-scheme"]),
-    "60 login tries at once": login_flood,
     "Login address with more behind it": lambda g: seen(g, API, "/login-old"),
     "Page that no door has": lambda g: seen(g, API, "/nothing"),
+    "60 login tries at once": login_flood,
     "Name that no door has": lambda g: seen(g, "other.example.com", sni=SHOP),
     "Phone app asks for products": phone_app,
 }
