@@ -23,10 +23,10 @@ Then shoppers who really buy something were moved over in steps (10, 25, 50, 100
 | Drill | Shopping trips | Failed |
 |---|---|---|
 | Everything goes well | 375 | **0** |
-| Someone breaks the new gate at the 50% step | 302 | **6**, then everybody was sent back to the old gate automatically, 0.2 s after the mistake. None of the 55 trips after that failed |
+| Someone breaks the new gate at the 50% step | 302 | **6**, then everybody was sent back to the old gate automatically, less than a second after the mistake. None of the 55 trips after that failed |
 
 Every push repeats all of this in a fresh cluster on GitHub Actions. The numbers above are from
-[one run](docs/results/), so expect small changes between runs.
+[one run](docs/results/). The next run gave the same 18 and 3, then 0 of 429 and 5 of 378 failed trips.
 
 ## The differences that hurt
 
