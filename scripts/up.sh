@@ -12,12 +12,13 @@ kubectl config use-context kind-gates
 # One small certificate authority. The old gate uses one certificate for all names, the new one gets a certificate per name.
 mkdir -p out
 if [ ! -f out/ca.pem ]; then
-  openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout out/ca.key -out out/ca.pem -subj "/CN=Demo CA" 2>/dev/null
+  openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout out/ca.key -out out/ca.pem -subj "/CN=Demo CA" \
+    -addext keyUsage=critical,keyCertSign 2>/dev/null
   for name in '*' shop office api grpc; do
     file=out/${name/'*'/all}
     openssl req -newkey rsa:2048 -nodes -keyout "$file.key" -out "$file.csr" -subj "/CN=$name.example.com" 2>/dev/null
     openssl x509 -req -in "$file.csr" -CA out/ca.pem -CAkey out/ca.key -days 30 -out "$file.pem" \
-      -extfile <(echo "subjectAltName=DNS:$name.example.com") 2>/dev/null
+      -extfile <(printf "subjectAltName=DNS:$name.example.com\nauthorityKeyIdentifier=keyid\nsubjectKeyIdentifier=hash\n") 2>/dev/null
   done
 fi
 

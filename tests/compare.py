@@ -27,9 +27,11 @@ def run(visit, gate):
         return {"failed": f"{type(error).__name__}: {error}"}
 
 
-results, different = {}, []
+results, different, broken = {}, [], []
 for name, visit in VISITS.items():
     before, after = run(visit, old), run(visit, new)
+    if "failed" in before or str(before.get("status")).startswith("no answer"):
+        broken.append(name)  # two gates failing in the same way are not "the same"
     same = before == after
     results[name] = {"same": same, "old": before, "new": after}
     print(f"{'same     ' if same else 'DIFFERENT'} {name}")
@@ -41,6 +43,9 @@ for name, visit in VISITS.items():
 print(f"\n{len(VISITS)} visits, {len(different)} different")
 with open(options.out, "w") as file:
     json.dump(results, file, indent=1)
+
+if broken:
+    sys.exit(f"these visits do not even work on the old gate, so they prove nothing: {broken}")
 
 if options.accepted:
     with open(options.accepted) as file:
