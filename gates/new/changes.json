@@ -1,0 +1,15 @@
+{
+  "httproute/partners-api-example-com": [
+    {"op": "add", "path": "/spec/rules/0/filters/-", "value": {"type": "ExtensionRef", "extensionRef": {"group": "gateway.envoyproxy.io", "kind": "HTTPRouteFilter", "name": "drop-v1"}}},
+    {"op": "replace", "path": "/spec/rules/0/timeouts/request", "value": "3s"}
+  ],
+  "httproute/old-link-shop-example-com": [
+    {"op": "replace", "path": "/spec/rules/0/filters", "value": [{"type": "ExtensionRef", "extensionRef": {"group": "gateway.envoyproxy.io", "kind": "HTTPRouteFilter", "name": "to-cart"}}]}
+  ],
+  "gateway/nginx": [
+    {"op": "replace", "path": "/spec/listeners/1/tls/certificateRefs/0/name", "value": "api-tls"},
+    {"op": "replace", "path": "/spec/listeners/3/tls/certificateRefs/0/name", "value": "grpc-tls"},
+    {"op": "replace", "path": "/spec/listeners/5/tls/certificateRefs/0/name", "value": "office-tls"},
+    {"op": "replace", "path": "/spec/listeners/7/tls/certificateRefs/0/name", "value": "shop-tls"}
+  ]
+}

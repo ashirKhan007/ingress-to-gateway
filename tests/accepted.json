@@ -1,0 +1,5 @@
+{
+ "Office without a password": "The password box shows the address instead of the word Office.",
+ "Partner's browser asks first": "200 instead of 204. Browsers accept both.",
+ "60 login tries at once": "Refused with 429 (too many tries) instead of 503 (server trouble). 429 is the right word."
+}

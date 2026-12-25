@@ -9,14 +9,23 @@ docker network inspect kind >/dev/null 2>&1 || docker network create kind --subn
 kind get clusters | grep -qx gates || kind create cluster --name gates --wait 120s
 kubectl config use-context kind-gates
 
+# One small certificate authority. The old gate uses one certificate for all names, the new one gets a certificate per name.
 mkdir -p out
-[ -f out/ca.pem ] || openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout out/key.pem -out out/ca.pem \
-  -subj /CN=example.com -addext "subjectAltName=DNS:example.com,DNS:*.example.com" 2>/dev/null
+if [ ! -f out/ca.pem ]; then
+  openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout out/ca.key -out out/ca.pem -subj "/CN=Demo CA" 2>/dev/null
+  for name in '*' shop office api grpc; do
+    file=out/${name/'*'/all}
+    openssl req -newkey rsa:2048 -nodes -keyout "$file.key" -out "$file.csr" -subj "/CN=$name.example.com" 2>/dev/null
+    openssl x509 -req -in "$file.csr" -CA out/ca.pem -CAkey out/ca.key -days 30 -out "$file.pem" \
+      -extfile <(echo "subjectAltName=DNS:$name.example.com") 2>/dev/null
+  done
+fi
 
 kubectl create namespace shop --dry-run=client -o yaml | kubectl apply -f -
 s() { kubectl -n shop "$@"; }
 secret() { s create secret "$@" --dry-run=client -o yaml | s apply -f -; }
-secret tls example-com-tls --cert out/ca.pem --key out/key.pem
+secret tls example-com-tls --cert out/all.pem --key out/all.key
+for name in shop office api grpc; do secret tls "$name-tls" --cert "out/$name.pem" --key "out/$name.key"; done
 # Demo password, public on purpose. The new gate only reads the SHA form.
 secret generic office-users --from-literal=auth="sara:$(openssl passwd -apr1 open-sesame)"
 secret generic office-users-sha --from-literal=.htpasswd="sara:{SHA}$(printf open-sesame | openssl dgst -sha1 -binary | base64)"

@@ -108,7 +108,15 @@ def phone_app(gate):
             reply = health_pb2_grpc.HealthStub(channel).Check(health_pb2.HealthCheckRequest(), timeout=10)
             return {"answer": health_pb2.HealthCheckResponse.ServingStatus.Name(reply.status)}
         except grpc.RpcError as error:
-            return {"answer": error.code().name, "why": error.details()}
+            return {"answer": error.code().name}
+
+
+def fast_browser(gate):
+    """Offers HTTP/2, as every browser does, and reports what the gate picks."""
+    tls = ssl.create_default_context(cafile=gate.ca)
+    tls.set_alpn_protocols(["h2", "http/1.1"])
+    with socket.create_connection((gate.address, gate.https_port), 10) as raw, tls.wrap_socket(raw, server_hostname=SHOP) as sock:
+        return {"picked": sock.selected_alpn_protocol()}
 
 
 def upload(host, path, size, **headers):
@@ -123,6 +131,7 @@ VISITS = {
     "Buy something": buy,
     "Open the shop without https": lambda g: seen(g, SHOP, "/cart?a=1", plain=True),
     "Browser is told to always use https": lambda g: seen(g, SHOP, keep=["strict-transport-security"]),
+    "Browser offers HTTP/2": fast_browser,
     "Old leaflet link": lambda g: seen(g, SHOP, "/basket"),
     "Old leaflet link with a question part": lambda g: seen(g, SHOP, "/basket?from=leaflet"),
     "Office front page": lambda g: seen(g, OFFICE, headers=PASSWORD),
