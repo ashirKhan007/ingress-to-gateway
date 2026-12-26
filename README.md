@@ -53,7 +53,7 @@ with that certificate. Envoy Gateway sees certificates that overlap and turns HT
 connection for the wrong name. gRPC only works over HTTP/2. Everything reports "healthy" and the web shop works, but the
 phone app does not. The hint is in the listener's status, under `OverlappingTLSConfig`.
 
-A [small patch for the converter](upstream) that warns about this is written and tested here. It has not been sent yet.
+A [small patch for the converter](upstream) that warns about this is written and tested here. It is submitted as [pull request 437](https://github.com/kubernetes-sigs/ingress2gateway/pull/437) and waits for review.
 
 ## How it works
 
